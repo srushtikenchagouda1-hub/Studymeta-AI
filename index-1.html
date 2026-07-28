@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyMate AI — Learn Smarter. Achieve Better.</title>
+<link rel="icon" href="studymate-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --navy:#173963;
+    --navy-deep:#0f2a49;
+    --teal:#2f9e7e;
+    --teal-deep:#1f7a5f;
+    --paper:#f5f6f0;
+    --card:#ffffff;
+    --ink:#1c2230;
+    --ink-soft:#4a5568;
+    --amber:#e2a13d;
+    --line:#d9dccb;
+    --shadow: 0 10px 30px rgba(15,42,73,0.08);
+    --radius: 4px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.6;
+    position:relative;
+  }
+  /* notebook margin rule — signature motif */
+  body::before{
+    content:"";
+    position:fixed;
+    top:0; bottom:0; left:48px;
+    width:1px;
+    background:rgba(226,161,61,0.35);
+    z-index:1;
+    pointer-events:none;
+  }
+  @media (max-width:720px){ body::before{ left:20px; } }
+
+  img{max-width:100%;display:block;}
+  a{color:inherit;text-decoration:none;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+  @media (max-width:720px){ .wrap{padding:0 20px;} }
+
+  h1,h2,h3,h4{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    color:var(--navy-deep);
+    line-height:1.15;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--teal-deep);
+    font-weight:600;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:14px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:18px;height:1px;
+    background:var(--teal-deep);
+    display:inline-block;
+  }
+
+  /* ===== Header ===== */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(245,246,240,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 32px;
+    max-width:1180px;margin:0 auto;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand img{height:42px;width:42px;object-fit:contain;}
+  .brand .word{font-family:'Fraunces',serif;font-weight:700;font-size:20px;color:var(--navy-deep);}
+  .brand .word span{color:var(--teal-deep);}
+  .navlinks{display:flex;gap:30px;align-items:center;}
+  .navlinks a{
+    font-size:14px;font-weight:600;color:var(--ink-soft);
+    transition:color .2s;
+  }
+  .navlinks a:hover{color:var(--navy-deep);}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:11px 22px;
+    border-radius:var(--radius);
+    font-weight:700;font-size:14px;
+    border:1px solid transparent;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn-primary{background:var(--navy-deep);color:#fff;}
+  .btn-primary:hover{background:var(--navy);box-shadow:var(--shadow);transform:translateY(-1px);}
+  .btn-amber{background:var(--amber);color:var(--navy-deep);}
+  .btn-amber:hover{background:#eab255;box-shadow:var(--shadow);transform:translateY(-1px);}
+  .btn-outline{border-color:var(--navy-deep);color:var(--navy-deep);background:transparent;}
+  .btn-outline:hover{background:var(--navy-deep);color:#fff;}
+  .navToggle{display:none;background:none;border:none;cursor:pointer;}
+  .navToggle span{display:block;width:24px;height:2px;background:var(--navy-deep);margin:5px 0;}
+  @media (max-width:860px){
+    .navlinks{position:fixed;top:70px;left:0;right:0;background:var(--paper);
+      flex-direction:column;padding:20px 32px;border-bottom:1px solid var(--line);
+      transform:translateY(-130%);transition:transform .25s ease; gap:16px;}
+    .navlinks.open{transform:translateY(0);}
+    .navToggle{display:block;}
+    .navlinks .btn{margin-top:8px;width:fit-content;}
+  }
+
+  /* ===== Hero ===== */
+  .hero{
+    padding:96px 0 80px;
+    position:relative;
+  }
+  .hero .wrap{
+    display:grid;grid-template-columns:1.1fr 0.9fr;gap:60px;align-items:center;
+  }
+  @media (max-width:900px){ .hero .wrap{grid-template-columns:1fr;} .hero{padding:56px 0 48px;} }
+  .hero h1{font-size:52px;letter-spacing:-0.01em;margin-bottom:20px;}
+  @media (max-width:720px){ .hero h1{font-size:36px;} }
+  .hero h1 em{color:var(--teal-deep);font-style:italic;}
+  .hero p.lead{font-size:18px;color:var(--ink-soft);max-width:480px;margin-bottom:32px;}
+  .hero-ctas{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:28px;}
+  .hero-note{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--ink-soft);}
+
+  .hero-visual{position:relative;height:420px;}
+  .stack-card{
+    position:absolute;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;width:78%;
+  }
+  .stack-card h4{font-size:13px;font-family:'IBM Plex Mono',monospace;color:var(--teal-deep);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;font-weight:600;}
+  .stack-card .bar{height:8px;background:var(--line);border-radius:2px;margin-bottom:8px;overflow:hidden;}
+  .stack-card .bar i{display:block;height:100%;background:var(--teal);}
+  .card-1{top:0;left:0;z-index:3;transform:rotate(-3deg);}
+  .card-2{top:90px;left:18%;z-index:2;transform:rotate(2deg);background:#fbf9f2;}
+  .card-3{top:190px;left:4%;z-index:1;transform:rotate(-1deg);}
+  .card-1 .dot-row, .card-3 .dot-row{display:flex;gap:8px;margin-top:12px;}
+  .dot-row span{width:10px;height:10px;border-radius:50%;border:2px solid var(--teal);}
+  .dot-row span.filled{background:var(--teal);}
+
+  /* ===== Section shell ===== */
+  section{padding:88px 0;border-top:1px solid var(--line);}
+  @media (max-width:720px){ section{padding:56px 0;} }
+  .section-head{max-width:640px;margin-bottom:48px;}
+  .section-head h2{font-size:34px;}
+  @media (max-width:720px){ .section-head h2{font-size:26px;} }
+  .section-head p{color:var(--ink-soft);font-size:16px;margin-top:12px;}
+
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  /* ===== Problem strip ===== */
+  .problem{background:var(--navy-deep);color:#eef1f6;}
+  .problem .wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;}
+  @media (max-width:860px){ .problem .wrap{grid-template-columns:1fr;} }
+  .problem h2{color:#fff;font-size:30px;}
+  .problem p{color:#c6d0dd;font-size:16px;}
+  .problem-stats{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .stat{border-left:2px solid var(--teal);padding-left:14px;}
+  .stat .num{font-family:'Fraunces',serif;font-size:32px;color:var(--amber);}
+  .stat .lbl{font-size:12.5px;color:#a9b7c8;font-family:'IBM Plex Mono',monospace;}
+
+  /* ===== Feature cards (index-card style) ===== */
+  .features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  @media (max-width:900px){ .features-grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:600px){ .features-grid{grid-template-columns:1fr;} }
+  .feature-card{
+    background:var(--card);
+    border:1px dashed #c3c8b6;
+    border-radius:2px;
+    padding:26px 22px;
+    position:relative;
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .feature-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);}
+  .feature-card .tape{
+    position:absolute;top:-10px;left:24px;width:44px;height:18px;
+    background:rgba(226,161,61,0.55);
+    transform:rotate(-4deg);
+    border-radius:1px;
+  }
+  .feature-card .icon{font-size:26px;margin-bottom:14px;}
+  .feature-card h3{font-size:18px;margin-bottom:8px;}
+  .feature-card p{font-size:14.5px;color:var(--ink-soft);}
+
+  /* ===== Audience chips ===== */
+  .audience-row{display:flex;flex-wrap:wrap;gap:14px;}
+  .chip{
+    display:flex;align-items:center;gap:10px;
+    background:var(--card);border:1px solid var(--line);
+    padding:12px 18px;border-radius:999px;font-size:14.5px;font-weight:600;
+    box-shadow:var(--shadow);
+  }
+  .chip .dot{width:8px;height:8px;border-radius:50%;background:var(--teal);}
+
+  /* ===== Canvas table ===== */
+  .canvas-table{
+    display:grid;grid-template-columns:repeat(3,1fr);
+    border:1px solid var(--line);
+    background:var(--line);
+    gap:1px;
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  @media (max-width:760px){ .canvas-table{grid-template-columns:1fr;} }
+  .canvas-cell{background:var(--card);padding:22px;}
+  .canvas-cell h4{
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--teal-deep);margin-bottom:10px;font-weight:600;
+  }
+  .canvas-cell p{font-size:14px;color:var(--ink-soft);}
+
+  /* ===== Brand quote ===== */
+  .quote-block{
+    background:var(--teal-deep);
+    color:#eafcf4;
+    text-align:center;
+    padding:80px 0;
+    border-top:none;
+  }
+  .quote-block blockquote{
+    font-family:'Fraunces',serif;font-style:italic;font-weight:500;
+    font-size:clamp(26px,4vw,42px);
+    max-width:820px;margin:0 auto 18px;color:#fff;
+  }
+  .quote-block .who{font-family:'IBM Plex Mono',monospace;font-size:13px;color:#bdeedb;}
+  .marketing-tags{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:34px;}
+  .marketing-tags span{
+    border:1px solid rgba(255,255,255,0.4);padding:8px 16px;border-radius:999px;
+    font-size:13px;font-family:'IBM Plex Mono',monospace;
+  }
+
+  /* ===== Financials ===== */
+  .fin-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:start;}
+  @media (max-width:900px){ .fin-grid{grid-template-columns:1fr;} }
+  .fin-chart-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);}
+  table.fin-table{width:100%;border-collapse:collapse;font-family:'IBM Plex Mono',monospace;font-size:13.5px;}
+  table.fin-table th,table.fin-table td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;}
+  table.fin-table th{color:var(--teal-deep);font-weight:600;text-transform:uppercase;font-size:11.5px;letter-spacing:.05em;}
+  table.fin-table td.profit{color:var(--teal-deep);font-weight:600;}
+
+  /* ===== Poster / download CTA ===== */
+  .poster{
+    background:linear-gradient(135deg, var(--navy-deep), var(--navy) 60%, var(--teal-deep));
+    color:#fff; border-radius:6px; padding:56px 40px; text-align:center;
+    position:relative; overflow:hidden;
+  }
+  .poster h2{color:#fff;font-size:30px;margin-bottom:12px;}
+  .poster p{color:#d7e2ef;max-width:520px;margin:0 auto 26px;}
+  .poster-feats{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin-bottom:30px;font-size:14px;color:#eaf1fb;font-weight:600;}
+
+  /* ===== Pitch accordion ===== */
+  .pitch{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line);}
+  .pitch-item{border-bottom:1px solid var(--line);}
+  .pitch-item button{
+    width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;
+    background:none;border:none;text-align:left;cursor:pointer;
+    padding:22px 4px;font-family:'Fraunces',serif;font-size:19px;color:var(--navy-deep);font-weight:600;
+  }
+  .pitch-item .idx{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--teal-deep);margin-right:14px;}
+  .pitch-item .plus{font-size:20px;color:var(--teal-deep);transition:transform .25s ease;}
+  .pitch-item.open .plus{transform:rotate(45deg);}
+  .pitch-body{max-height:0;overflow:hidden;transition:max-height .3s ease;}
+  .pitch-body p{padding:0 4px 22px 4px;color:var(--ink-soft);font-size:15px;max-width:760px;}
+  .pitch-item.open .pitch-body{max-height:220px;}
+
+  /* ===== Footer ===== */
+  footer{background:var(--navy-deep);color:#c6d0dd;padding:56px 0 28px;}
+  .footer-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:36px;margin-bottom:36px;}
+  .footer-brand{display:flex;align-items:center;gap:12px;}
+  .footer-brand img{height:38px;width:38px;}
+  .footer-brand .word{font-family:'Fraunces',serif;font-weight:700;font-size:19px;color:#fff;}
+  .footer-cols{display:flex;gap:60px;flex-wrap:wrap;}
+  .footer-col h5{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8fa3ba;margin-bottom:14px;}
+  .footer-col a, .footer-col p{display:block;font-size:14px;margin-bottom:8px;color:#c6d0dd;}
+  .footer-col a:hover{color:#fff;}
+  .footer-bottom{border-top:1px solid rgba(255,255,255,0.1);padding-top:22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12.5px;color:#7f93aa;font-family:'IBM Plex Mono',monospace;}
+
+  /* form */
+  .form-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .form-row input{
+    flex:1;min-width:180px;padding:11px 14px;border-radius:var(--radius);
+    border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#fff;font-size:14px;
+  }
+  .form-row input::placeholder{color:#8fa3ba;}
+  .form-note{font-size:12px;color:#8fa3ba;margin-top:8px;}
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="nav">
+    <div class="brand">
+      <img src="studymate-logo.png" alt="StudyMate AI logo">
+      <span class="word">StudyMate <span>AI</span></span>
+    </div>
+    <button class="navToggle" id="navToggle" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+    <div class="navlinks" id="navLinks">
+      <a href="#features">Features</a>
+      <a href="#audience">Who it's for</a>
+      <a href="#model">Business model</a>
+      <a href="#financials">Financials</a>
+      <a href="#pitch">Investor pitch</a>
+      <a class="btn btn-primary" href="#poster">Get Started</a>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">AI-Powered Learning Platform</div>
+      <h1>Learn Smarter.<br><em>Achieve Better.</em></h1>
+      <p class="lead">StudyMate AI turns scattered textbooks and notes into personalized study plans, instant summaries, and a 24/7 AI tutor — built for students who want results, not more busywork.</p>
+      <div class="hero-ctas">
+        <a href="#poster" class="btn btn-amber">Download StudyMate AI</a>
+        <a href="#pitch" class="btn btn-outline">View Investor Pitch</a>
+      </div>
+      <div class="hero-note">Freemium · 7-day free premium trial · No credit card required</div>
+    </div>
+    <div class="hero-visual reveal">
+      <div class="stack-card card-3">
+        <h4>Study Planner — Today</h4>
+        <div class="bar"><i style="width:80%"></i></div>
+        <div class="bar"><i style="width:45%"></i></div>
+        <div class="dot-row"><span class="filled"></span><span class="filled"></span><span></span><span></span></div>
+      </div>
+      <div class="stack-card card-2">
+        <h4>PDF Summary — Ch. 4</h4>
+        <div class="bar"><i style="width:100%"></i></div>
+        <div class="bar"><i style="width:70%"></i></div>
+        <div class="bar"><i style="width:55%"></i></div>
+      </div>
+      <div class="stack-card card-1">
+        <h4>Quiz Generator</h4>
+        <div class="bar"><i style="width:60%"></i></div>
+        <div class="dot-row"><span class="filled"></span><span></span><span></span><span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="problem">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow" style="color:#7fe0bd;">The Problem</div>
+      <h2>Students aren't short on material. They're short on structure.</h2>
+      <p>Notes are scattered across PDFs, textbooks, and screenshots. Doubts pile up with no one to ask at 11 PM. Exam prep turns into last-minute panic instead of steady progress.</p>
+    </div>
+    <div class="problem-stats">
+      <div class="stat"><div class="num">24/7</div><div class="lbl">AI TUTOR AVAILABILITY</div></div>
+      <div class="stat"><div class="num">5</div><div class="lbl">CORE STUDY TOOLS</div></div>
+      <div class="stat"><div class="num">7-day</div><div class="lbl">FREE PREMIUM TRIAL</div></div>
+      <div class="stat"><div class="num">₹35L</div><div class="lbl">PROJECTED YEAR-3 REVENUE</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">The Solution</div>
+      <h2>One app. Every study habit covered.</h2>
+      <p>StudyMate AI's core tools work together — from first read-through to final revision.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal"><div class="tape"></div><div class="icon">📚</div><h3>AI-Generated Notes</h3><p>Turn any chapter or lecture into clean, structured notes in seconds.</p></div>
+      <div class="feature-card reveal"><div class="tape"></div><div class="icon">📝</div><h3>Quiz Generator</h3><p>Auto-built quizzes from your own material to test what you actually know.</p></div>
+      <div class="feature-card reveal"><div class="tape"></div><div class="icon">📄</div><h3>PDF Summaries</h3><p>Long textbooks and papers condensed into exam-ready summaries.</p></div>
+      <div class="feature-card reveal"><div class="tape"></div><div class="icon">🤖</div><h3>24/7 AI Tutor</h3><p>Ask a doubt anytime — get a clear explanation, not just an answer.</p></div>
+      <div class="feature-card reveal"><div class="tape"></div><div class="icon">📅</div><h3>Personalized Study Planner</h3><p>A schedule that adapts to your pace, deadlines, and weak spots.</p></div>
+      <div class="feature-card reveal"><div class="tape"></div><div class="icon">💬</div><h3>Community & Support</h3><p>In-app assistance, chatbot help, and a peer forum when you're stuck.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="audience">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Who It's For</div>
+      <h2>Built for every stage of the student journey</h2>
+    </div>
+    <div class="audience-row reveal">
+      <div class="chip"><span class="dot"></span>School Students (Classes 8–12)</div>
+      <div class="chip"><span class="dot"></span>College Students</div>
+      <div class="chip"><span class="dot"></span>Competitive Exam Aspirants</div>
+      <div class="chip"><span class="dot"></span>Teachers</div>
+      <div class="chip"><span class="dot"></span>Educational Institutions</div>
+    </div>
+  </div>
+</section>
+
+<section id="model">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Business Model Canvas</div>
+      <h2>How StudyMate AI creates and captures value</h2>
+      <p>Vision: to make learning personalized, accessible, and engaging for every student through AI.</p>
+    </div>
+    <div class="canvas-table reveal">
+      <div class="canvas-cell"><h4>Key Partners</h4><p>Schools, colleges, educational content creators, AI technology providers.</p></div>
+      <div class="canvas-cell"><h4>Key Activities</h4><p>AI content generation, app development, customer support, marketing.</p></div>
+      <div class="canvas-cell"><h4>Value Proposition</h4><p>Personalized learning with AI-generated notes, quizzes, summaries, and study plans.</p></div>
+      <div class="canvas-cell"><h4>Customer Relationships</h4><p>AI chatbot, email support, in-app assistance, community forum.</p></div>
+      <div class="canvas-cell"><h4>Customer Segments</h4><p>School students, college students, competitive exam aspirants, teachers.</p></div>
+      <div class="canvas-cell"><h4>Channels</h4><p>Mobile app, website, Instagram, YouTube, Google Play Store.</p></div>
+      <div class="canvas-cell"><h4>Key Resources</h4><p>AI software, developers, educational content, cloud storage.</p></div>
+      <div class="canvas-cell"><h4>Cost Structure</h4><p>App development, marketing, employee salaries, cloud hosting.</p></div>
+      <div class="canvas-cell"><h4>Revenue Streams</h4><p>Premium subscriptions, educational institution partnerships, advertisements.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="quote-block">
+  <div class="wrap">
+    <blockquote>"Study Smarter with AI, Not Harder."</blockquote>
+    <div class="who">— StudyMate AI Brand Message</div>
+    <div class="marketing-tags">
+      <span>Instagram Reels</span>
+      <span>YouTube Shorts</span>
+      <span>Student Ambassador Program</span>
+      <span>7-Day Free Trial</span>
+      <span>Referral Rewards</span>
+      <span>Campus Workshops</span>
+    </div>
+  </div>
+</div>
+
+<section id="financials">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Financial Projection</div>
+      <h2>Steady growth, year over year</h2>
+      <p>Figures in Indian Rupees (₹), projected across the first three years of operation.</p>
+    </div>
+    <div class="fin-grid reveal">
+      <div class="fin-chart-card">
+        <canvas id="finChart" height="260"></canvas>
+      </div>
+      <div class="fin-chart-card">
+        <table class="fin-table">
+          <thead><tr><th>Year</th><th>Revenue</th><th>Expenses</th><th>Profit</th></tr></thead>
+          <tbody>
+            <tr><td>Year 1</td><td>₹8,00,000</td><td>₹6,50,000</td><td class="profit">₹1,50,000</td></tr>
+            <tr><td>Year 2</td><td>₹18,00,000</td><td>₹11,00,000</td><td class="profit">₹7,00,000</td></tr>
+            <tr><td>Year 3</td><td>₹35,00,000</td><td>₹20,00,000</td><td class="profit">₹15,00,000</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="poster" style="border-top:1px solid var(--line);">
+  <div class="wrap">
+    <div class="poster reveal">
+      <div class="brand" style="justify-content:center;margin-bottom:18px;">
+        <img src="studymate-logo.png" alt="StudyMate AI logo" style="height:56px;width:56px;">
+      </div>
+      <h2>StudyMate AI — Learn Smarter. Achieve Better.</h2>
+      <p>AI-generated notes, quiz generation, PDF summaries, a 24/7 AI tutor, and a personalized study planner — all in one app.</p>
+      <div class="poster-feats">
+        <span>📚 AI-Generated Notes</span>
+        <span>📝 Quiz Generator</span>
+        <span>📄 PDF Summaries</span>
+        <span>🤖 24/7 AI Tutor</span>
+        <span>📅 Study Planner</span>
+      </div>
+      <a href="#" class="btn btn-amber" id="downloadCta">Download StudyMate AI Today</a>
+      <div class="form-row" style="max-width:420px;margin:26px auto 0;">
+        <input type="email" placeholder="Enter your email for early access" id="emailInput">
+        <button class="btn btn-primary" id="notifyBtn">Notify Me</button>
+      </div>
+      <div class="form-note" id="formNote">We'll only email you about StudyMate AI launch updates.</div>
+    </div>
+  </div>
+</section>
+
+<section id="pitch">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Investor Pitch — 5 Minutes</div>
+      <h2>Why StudyMate AI</h2>
+      <p>Good morning everyone. We're excited to present StudyMate AI, an AI-powered learning platform designed to help students learn more effectively.</p>
+    </div>
+    <div class="pitch reveal" id="pitchAccordion">
+      <div class="pitch-item open">
+        <button><span><span class="idx">01</span>Problem</span><span class="plus">+</span></button>
+        <div class="pitch-body"><p>Many students struggle to organize study materials, manage time, and understand difficult concepts.</p></div>
+      </div>
+      <div class="pitch-item">
+        <button><span><span class="idx">02</span>Solution</span><span class="plus">+</span></button>
+        <div class="pitch-body"><p>StudyMate AI provides AI-generated notes, instant doubt-solving, personalized study plans, quizzes, and PDF summaries to make learning easier and more efficient.</p></div>
+      </div>
+      <div class="pitch-item">
+        <button><span><span class="idx">03</span>Target Market</span><span class="plus">+</span></button>
+        <div class="pitch-body"><p>Our primary customers are school students, college students, competitive exam aspirants, teachers, and educational institutions.</p></div>
+      </div>
+      <div class="pitch-item">
+        <button><span><span class="idx">04</span>Business Model</span><span class="plus">+</span></button>
+        <div class="pitch-body"><p>The platform follows a freemium model, offering free basic features and premium subscriptions, plus revenue from institutional partnerships and advertisements.</p></div>
+      </div>
+      <div class="pitch-item">
+        <button><span><span class="idx">05</span>Competitive Advantage</span><span class="plus">+</span></button>
+        <div class="pitch-body"><p>Personalized AI learning, 24/7 study support, an easy-to-use interface, affordable plans, and time-saving study tools.</p></div>
+      </div>
+      <div class="pitch-item">
+        <button><span><span class="idx">06</span>Financial Outlook</span><span class="plus">+</span></button>
+        <div class="pitch-body"><p>We project steady growth over the first three years, with increasing revenue and profitability as our user base expands.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img src="studymate-logo.png" alt="StudyMate AI logo">
+        <span class="word">StudyMate AI</span>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h5>Product</h5>
+          <a href="#features">Features</a>
+          <a href="#model">Business Model</a>
+          <a href="#financials">Financials</a>
+        </div>
+        <div class="footer-col">
+          <h5>Company</h5>
+          <a href="#pitch">Investor Pitch</a>
+          <a href="#audience">Who It's For</a>
+        </div>
+        <div class="footer-col">
+          <h5>Connect</h5>
+          <a href="#">Instagram</a>
+          <a href="#">YouTube</a>
+          <a href="#">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 StudyMate AI. All rights reserved.</span>
+      <span>Learn Smarter. Achieve Better.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Mobile nav toggle
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+
+  // Pitch accordion
+  document.querySelectorAll('.pitch-item button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.parentElement;
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.pitch-item').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+
+  // Financial chart
+  const ctx = document.getElementById('finChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Year 1', 'Year 2', 'Year 3'],
+      datasets: [
+        { label: 'Revenue', data: [800000, 1800000, 3500000], backgroundColor: '#173963', borderRadius: 3 },
+        { label: 'Expenses', data: [650000, 1100000, 2000000], backgroundColor: '#e2a13d', borderRadius: 3 },
+        { label: 'Profit', data: [150000, 700000, 1500000], backgroundColor: '#2f9e7e', borderRadius: 3 }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom', labels: { font: { family: 'IBM Plex Mono', size: 11 } } } },
+      scales: {
+        y: { ticks: { callback: (v) => '₹' + (v/100000) + 'L', font: { family: 'IBM Plex Mono', size: 10 } }, grid: { color: '#e5e7dc' } },
+        x: { ticks: { font: { family: 'IBM Plex Mono', size: 11 } }, grid: { display: false } }
+      }
+    }
+  });
+
+  // Fake email capture (front-end only demo)
+  document.getElementById('notifyBtn').addEventListener('click', () => {
+    const val = document.getElementById('emailInput').value.trim();
+    const note = document.getElementById('formNote');
+    const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+    if (isValid) {
+      note.textContent = "You're on the list — we'll email you when StudyMate AI launches.";
+      note.style.color = '#bdeedb';
+      document.getElementById('emailInput').value = '';
+    } else {
+      note.textContent = 'Please enter a valid email address.';
+      note.style.color = '#f2b8b8';
+    }
+  });
+  document.getElementById('downloadCta').addEventListener('click', (e) => {
+    e.preventDefault();
+    document.getElementById('emailInput').focus();
+  });
+</script>
+
+</body>
+</html>
